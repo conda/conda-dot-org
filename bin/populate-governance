@@ -17,8 +17,6 @@ src="${src%/}"
 rm -rf "$GOV"
 tar -C "${HERE}/../community" -xf "$workspace/governance.tar.gz" --strip-components 1 "${src}//governance/"
 for f in "$GOV"/governance.md "$GOV"/steering-council/charter.md "$GOV"/project-team/charter.md; do
-    # drop hand-written TOC under the H1 (Docusaurus renders its own)
-    awk 'NR==1{print;print "";toc=1;next} toc&&(/^[[:space:]]*$/||/^[[:space:]]*- \[.*\]\(#.*\)$/){next} {toc=0;print}' "$f" > "$f.tmp"
     sed \
         -e '1s/^# conda community governance$/# Governance/' \
         -e 's|](\.\./CODE_OF_CONDUCT\.md)|](../code-of-conduct.md)|g' \
