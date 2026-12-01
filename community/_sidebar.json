@@ -1,6 +1,22 @@
 [
   "index",
-  "governance/governance",
+  {
+    "type": "category",
+    "label": "Governance",
+    "link": {
+      "type": "doc",
+      "id": "governance_overview"
+    },
+    "items": [
+      {
+        "type": "doc",
+        "label": "Governance policies",
+        "id": "governance/governance"
+      },
+      "governance/steering-council/charter",
+      "governance/project-team/charter"
+    ]
+  },
   "code-of-conduct",
   {
     "type": "category",
