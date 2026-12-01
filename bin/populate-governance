@@ -11,7 +11,6 @@ GOV="${HERE}/../community/governance"
 # Passing the ref as an env variable vs hardcoding (so we can build against PRs or changes in conda/governance)
 # e.g. GOVERNANCE_REF=pull/487/head, defaults to main
 GOVERNANCE_REF="${GOVERNANCE_REF:-heads/main}"
-GOVERNANCE_REF=heads/trallard/restructure-docs
 curl -sL "https://github.com/conda/governance/archive/refs/${GOVERNANCE_REF}.tar.gz" -o governance.tar.gz
 src="$(tar -tzf governance.tar.gz | sed -n 1p)"   # e.g. governance-main/
 src="${src%/}"
