@@ -14,7 +14,7 @@ We deeply appreciate all good faith contributions.
 
 ## Code of Conduct
 
-The conda Organization's [Code of Conduct](CODE_OF_CONDUCT.md) governs all interactions within the conda Organization. Please take a few minutes to familiarize yourself with it.
+The conda Organization's [Code of Conduct](code-of-conduct.md) governs all interactions within the conda Organization. Please take a few minutes to familiarize yourself with it.
 
 ## Governance
 
