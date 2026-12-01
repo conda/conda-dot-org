@@ -10,7 +10,7 @@
     "items": [
       {
         "type": "doc",
-        "label": "Governance policies",
+        "label": "Overview",
         "id": "governance/governance"
       },
       "governance/steering-council/charter",
