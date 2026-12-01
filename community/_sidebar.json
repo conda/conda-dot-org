@@ -1,6 +1,6 @@
 [
   "index",
-  "governance",
+  "governance/governance",
   "code-of-conduct",
   {
     "type": "category",
