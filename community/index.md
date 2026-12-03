@@ -110,4 +110,4 @@ We look forward to hearing from you and your contributions!
 
 ## Code of conduct and governance
 
-See [Code of conduct](./code-of-conduct.md) and [Governance](./governance_overview.md).
+See [Code of conduct](./code-of-conduct.md) and [Governance](./governance.md).

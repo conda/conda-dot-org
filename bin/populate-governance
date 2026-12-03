@@ -31,7 +31,7 @@ tar -C "${HERE}/../community" -xf "$workspace/governance.tar.gz" --strip-compone
 sed \
     -e 's/# Conda & Conda-Incubator Governance/# Governance/' \
     -e 's|](CODE_OF_CONDUCT\.md)|](code-of-conduct.md)|g' \
-    "${HERE}/../community/README.md" > "${HERE}/../community/governance_overview.md"
+    "${HERE}/../community/README.md" > "${HERE}/../community/governance.md"
 rm "${HERE}/../community/README.md"
 
 # Code of conduct
