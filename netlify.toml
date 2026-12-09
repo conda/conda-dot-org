@@ -5,3 +5,31 @@ command = 'curl -fsSL https://pixi.sh/install.sh | PIXI_HOME=~/.pixi sh && ~/.pi
 from = "/learn/specifications/installation/installed-records"
 to = "/learn/specifications/installation/environments#installed-package-records"
 status = 301
+
+# ---------------------------------------------------------------------------
+# Short links: https://conda.org/go/<slug>
+#
+# Used in places where a stable, short URL is needed (e.g. CLI warnings).
+# See https://github.com/conda/infrastructure/issues/1517
+#
+# Rules:
+#   - Slugs are lowercase kebab-case.
+#   - Use status 302 so a link can be repointed without stale browser caches.
+#   - Once a slug ships in a release, NEVER delete or reuse it. To retire one,
+#     repoint it at a generic docs page instead.
+#   - Keep all specific /go/ entries ABOVE the catch-all at the end
+#     (Netlify applies the first matching rule).
+# ---------------------------------------------------------------------------
+
+[[redirects]]
+from = "/go/conda-pypi"
+to = "https://docs.conda.io/projects/conda/en/latest/user-guide/tasks/install-packages-from-pypi.html"
+status = 302
+force = true
+
+# Catch-all for unknown short links. Must remain the last /go/ rule.
+[[redirects]]
+from = "/go/*"
+to = "/"
+status = 302
+force = true

@@ -397,4 +397,31 @@ $ npm run banner -- fill-missing blog/some-post.md
 
 ## Technical contributors
 
-_Coming soon! We are still figuring out exactly how this will look_
+### Adding a short link
+
+conda.org serves short links of the form `https://conda.org/go/<slug>`. They are
+meant for places that need a stable, short URL, such as messages printed by
+conda tools. They are Netlify redirects defined in [`netlify.toml`](netlify.toml).
+
+To add one, add an entry in the "Short links" section, **above** the `/go/*`
+catch-all:
+
+```toml
+[[redirects]]
+from = "/go/my-slug"
+to = "https://docs.conda.io/..."
+status = 302
+force = true
+```
+
+Guidelines:
+
+- Write slugs in lowercase kebab-case (e.g. `conda-pypi`).
+- Use `status = 302`. Browsers cache a 301 for a long time, which makes it
+  hard to repoint the link later.
+- **Never delete or reuse a slug** once it has been published (e.g. in a conda
+  release). To retire a slug, point it at a generic docs page instead.
+- Unknown slugs redirect to the conda.org home page.
+
+You can check a redirect on the PR's Netlify deploy preview with
+`curl -sI <preview-url>/go/my-slug`.
