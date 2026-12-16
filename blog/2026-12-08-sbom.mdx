@@ -1,0 +1,348 @@
+---
+title: "SBOMs for conda"
+slug: "sboms-for-conda"
+authors: [dbast, jezdez]
+tags: [conda, packaging, distribution, sbom, standards, metadata]
+description: "How conda's metadata propagation graph supplies the evidence for software traceability, connecting environments to exact builds and upstream releases through SBOMs."
+image: img/blog/2026-12-08-sbom/banner.png
+---
+
+Your team ships an application with a conda environment. Your lockfile records the builds you selected, and `conda list` shows what conda installed. Suppose the application includes NumPy from conda-forge. Which upstream release was it built from? Which BLAS library does it use? What license does it declare?
+
+A **software bill of materials (SBOM)** gives the recipient a standard, machine-readable inventory of what you shipped. It can connect the NumPy build to the environment's BLAS build and carry evidence such as an archive checksum or declared license. The recipient can combine it with inventories from other suppliers.
+
+In our [Conda Is Not PyPI series](./2025-10-29-conda-pypi.mdx), we explained why a conda package and an upstream release differ. Here we follow one NumPy build from recipe to SBOM: its archive checksum makes it all the way; the link to its upstream release doesn't. That gap is why metadata propagation matters.
+
+{/* truncate */}
+
+## What an SBOM describes
+
+An SBOM describes the contents of a package, an environment, or a shipped product. It records how it was generated and lists components with versions, identifiers, relationships, and evidence such as hashes and licenses. [CISA calls SBOMs a building block of software supply chain security](https://www.cisa.gov/topics/information-communications-technology-supply-chain-security/sbom) because they make composition visible; authentication and tamper prevention need other mechanisms.
+
+A `pixi.lock` and an npm `package-lock.json` both record dependency selections, but each has its own format. When suppliers export those records as [SPDX](https://spdx.dev/use/specifications/) or [CycloneDX](https://cyclonedx.org/specification/overview/) SBOMs in a version the recipient supports, the same tool can read both inventories. In our example, it can follow NumPy's dependency on BLAS without knowing how conda stores package records.
+
+### Package, environment, and product inventories
+
+In our NumPy environment, conda packages the Python interpreter and BLAS separately. The inventory includes both, along with their transitive dependencies. A requirement such as `libblas >=3.9.0,<4.0a0` isn't a component; the generator connects it to the selected build.
+
+A package SBOM describes one artifact. [Anaconda's 2022 work](https://www.anaconda.com/blog/sboms-at-anaconda) produced SPDX documents with file checksums and licenses, retrievable by archive SHA-256 through its [SBOM API](https://www.anaconda.com/docs/anaconda-platform/user/sbom/sbom-api), and [QuantCo explains](https://tech.quantco.com/blog/conda-regulation-support/) why bundled code needs them. Rust and Go binaries can bundle dependencies that never appear in `depends`. [Issue #127](https://github.com/conda/ceps/issues/127) discusses computing those SBOMs at build time and installing them with the package. The package SBOM can tell us what code the builder bundled. The environment records tell us which `libblas` build the solver selected.
+
+When we assemble an image, bundle, or installer, its SBOM also needs to account for application code, packages from other managers, and any OS libraries it ships. The recipient may supply `glibc` or a GPU driver ([Part 2](./2025-11-04-conda-pip-docker-nix.mdx)). The environment's [virtual packages](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-virtual.html) describe those host requirements.
+
+## Which software, which build, which bytes?
+
+We'll follow one [real conda-forge artifact](https://conda.anaconda.org/conda-forge/osx-arm64/numpy-1.26.4-py310hd45542a_0.conda), meaning one downloadable archive: NumPy `1.26.4`, build `py310hd45542a_0`, for `osx-arm64`, a historical build whose digest we verified. Two PURLs describe different things:
+
+```text
+pkg:pypi/numpy@1.26.4
+pkg:conda/conda-forge/numpy@1.26.4
+```
+
+A [Package URL (PURL)](https://ecma-international.org/publications-and-standards/standards/ecma-427/) has the form `pkg:type/namespace/name@version?qualifiers#subpath`; the type sets the rules, and it names a package, not a download location. The first names the upstream PyPI release; the second, from accepted [Conda Enhancement Proposal (CEP) 49](https://conda.org/learn/ceps/cep-0049/), names the conda-forge publication, narrowed by `build` and `subdir` qualifiers. The SHA-256 identifies the archive bytes. A byte-for-byte reproducible rebuild has the same digest. The feedstock (recipe repository) commit identifies the recipe; the source URL and checksum, its input.
+
+The conda build isn't a repackaged wheel: conda-forge compiled NumPy from source with its own toolchain and `libblas`, and a feedstock can add patches. The upstream PURL leads to the project and its advisories; only the conda identity and digest describe this build.
+
+Identifiers are the traceability graph's nodes; evidenced relationships are its edges. A rebuilt release, a bundled codec, and a separately installed library relate differently to an artifact, and one release can yield several outputs; a list of PURLs can't express that. Associations need evidence, not guesses from conda names: conda-forge's `pytorch` corresponds to PyPI's `torch`. PyPI's `pytorch` is a placeholder, and `libblas` has no PyPI package.
+
+## Metadata from recipe to SBOM
+
+The **propagation graph** shows how metadata moves from the recipe through archive and channel records to installed records or a lockfile. CEPs define the fields at each stage. Once the package cache is gone, can an exporter still read a feedstock annotation from the environment? `conda-meta` needn't copy all of `info/`, only what consumers need or a reference to reachable evidence.
+
+<div role="region" aria-label="conda metadata propagation diagram" tabIndex={0} style={{ overflowX: "auto", marginBottom: "1rem" }}>
+<div style={{ minWidth: "600px" }}>
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 24, "padding": 10}}}%%
+flowchart TD
+    accTitle: conda metadata propagation graph
+    accDescr: Processing and transport, not software dependencies: from recipe through archive, channel, cache, and installer to conda-meta records, which exporters read along with supported lockfiles.
+    recipe["1. Recipe"] -->|Finalize metadata| info
+    recipe -->|Build payload| payload
+
+    subgraph archive["2. Package archive"]
+        info["info/ metadata"]
+        payload["Software payload"]
+    end
+
+    info -->|Index fields| channel["3. Channel records"]
+    channel -->|Resolve| selected["Selected records<br/>Optional lockfile"]
+    info -->|Extract archive| cache["Package cache"]
+    payload -->|Extract archive| cache
+    selected -->|Choose archives| cache
+    selected -->|Selected metadata| installer["Installer"]
+    cache -->|Extracted package| installer
+
+    subgraph prefix["4. Installed environment"]
+        files["Software files"]
+        records["conda-meta records"]
+    end
+
+    installer -->|Link and transform| files
+    installer -->|Write records| records
+    records -->|Export records| exporter["5. SBOM exporter"]
+    selected -.->|Lockfile input| exporter
+    exporter --> bom["Environment SBOM"]
+    bom --> consumers["Downstream tools"]
+```
+
+</div>
+</div>
+
+The arrows show how tools process the package and its metadata. The [later NumPy diagram](#the-missing-link-to-the-upstream-release) shows the software relationships. The dashed path shows export from a lockfile. The excerpts come from a real installation with conda `26.7.2` and an export with `conda-sboms 0.3.0` ([commands](#what-our-sbom-contains)), with selected fields.
+
+### 1. The recipe describes what will be built
+
+A builder renders the recipe per variant: the build string distinguishes builds of one version (its hash describes inputs, not the archive), and `subdir` names the target. `build` tools, `host` libraries built against, `run` requirements, and dependencies' `run_exports` yield the final runtime constraints. A build inventory also includes tools such as compilers. Our rendered recipe, from `info/recipe/meta.yaml`:
+
+```yaml
+package:
+  name: numpy
+  version: 1.26.4
+source:
+  - url: https://github.com/numpy/numpy/releases/download/v1.26.4/numpy-1.26.4.tar.gz
+    sha256: 2a02aba9ed12e4ac4eb3ea9421c420301a0c6460d9830d74a9df87efa4912010
+build:
+  string: py310hd45542a_0
+requirements:
+  run:
+    - libblas >=3.9.0,<4.0a0
+```
+
+The checksum identifies one source tarball; the `libblas` constraint still allows several builds.
+
+### 2. The archive carries the build's metadata
+
+A [`.conda` archive (CEP 35)](https://conda.org/learn/ceps/cep-0035/) stores `info/` metadata apart from the payload, readable without decompressing the software. [`info/index.json` (CEP 34)](https://conda.org/learn/ceps/cep-0034/) holds identity and final runtime constraints, the fields a channel indexes:
+
+```json
+{
+  "name": "numpy",
+  "version": "1.26.4",
+  "build": "py310hd45542a_0",
+  "subdir": "osx-arm64",
+  "depends": ["libblas >=3.9.0,<4.0a0"],
+  "license": "BSD-3-Clause"
+}
+```
+
+`info/about.json` holds descriptive and license metadata, here `home: "http://numpy.org/"` and `dev_url: "https://github.com/numpy/numpy"` but no upstream PURL. `info/paths.json` stores hashes of payload files and records install instructions such as prefix replacement. The archive SHA-256 covers metadata and payload, so it exists only after packaging.
+
+### 3. The channel publishes package records
+
+The channel indexes those fields, plus the archive's size and checksum, in per-platform [`repodata.json` (CEP 36)](https://conda.org/learn/ceps/cep-0036/), so clients can choose builds without downloading them:
+
+```json
+{
+  "packages.conda": {
+    "numpy-1.26.4-py310hd45542a_0.conda": {
+      "sha256": "e3078108a4973e73c813b89228f4bd8095ec58f96ca29f55d2e45a6223a9a1db",
+      "depends": ["libblas >=3.9.0,<4.0a0"]
+    }
+  }
+}
+```
+
+`depends` survives indexing; the homepage and repository URL don't. A channel can correct a constraint without changing the archive or its hash. A lockfile with selected records supports export before installation, one environment and platform at a time.
+
+### 4. The client extracts, installs, and records
+
+The client verifies hashes, extracts the archive into its cache (possibly writing [`info/repodata_record.json`, CEP 32](https://conda.org/learn/ceps/cep-0032/)), and links or copies the payload into the prefix, the environment directory. Prefix replacement, entry points, and bytecode can change files, so the archive digest isn't a filesystem digest. Each package's record is at:
+
+```text
+$CONDA_PREFIX/conda-meta/<name>-<version>-<build>.json
+```
+
+It adds installation details such as owned paths to the selected channel or lockfile record, falling back to `info/index.json` if neither is available. Ours includes:
+
+```json
+{
+  "name": "numpy",
+  "version": "1.26.4",
+  "build": "py310hd45542a_0",
+  "subdir": "osx-arm64",
+  "channel": "https://conda.anaconda.org/conda-forge/osx-arm64",
+  "sha256": "e3078108a4973e73c813b89228f4bd8095ec58f96ca29f55d2e45a6223a9a1db",
+  "depends": ["libblas >=3.9.0,<4.0a0"]
+}
+```
+
+The prefix keeps the build, digest, and `libblas` constraint, but not `home`, `dev_url`, or an upstream PURL. A lockfile writer that drops a field leaves the same gap.
+
+### 5. The exporter describes the selected environment
+
+Our environment has `libblas 3.11.0`, build `11_h51639a9_openblas`, so the exporter turns NumPy's constraint into an edge to that build. Not every constraint is a dependency: `constrains` applies only if the other package is present.
+
+Exporters should label their input: a lockfile is a plan, prefix records describe what conda installed (not later manual changes or pip installs), and file inspection reports what's on disk. A [CEP 37 lockfile](https://conda.org/learn/ceps/cep-0037/) can omit dependency metadata and has no field for package licenses or upstream PURLs.
+
+## Where the gaps come from
+
+Installed records already hold enough to derive the [CEP 49](https://conda.org/learn/ceps/cep-0049/) PURL. A missing fact fails at one of four points:
+
+| Situation | Example | Where the fix belongs |
+| --- | --- | --- |
+| Not reliably recorded | Which upstream release a split output contains, or what it bundles | Declaration standards, producer evidence |
+| Recorded, then lost | An annotation in `info/about.json` absent from installed records | Builders, channel metadata, clients, lockfile writers |
+| Available but unused | Installed `depends` not turned into relationships | Generator extraction |
+| Read but misrepresented | An archive digest kept internally but missing from exported hashes | Format mapping, conformance tests |
+
+The first two are propagation work; the last two, traceability work in the exporter. Consumers also need each fact's origin (maintainer declaration, mapping inference, channel correction, observed files), and exporters should preserve unknowns rather than guess. [CEP 31 build provenance](https://conda.org/learn/ceps/cep-0031/) points to the recipe repository and CI run, not runtime composition or upstream identity.
+
+## What the standards cover today
+
+[CEP 49](https://conda.org/learn/ceps/cep-0049/) defines how to name a conda build; the open PURL proposals address how to declare which upstream release that build was made from and carry that declaration to consumers. Status, checked December 4, 2026:
+
+| Work | Status and scope |
+| --- | --- |
+| [CEP 49: conda PURLs](https://conda.org/learn/ceps/cep-0049/) | Accepted September 23, 2026; names conda publications, not upstream annotations or their transport. |
+| [Upstream annotations, draft CEP PR #114](https://github.com/conda/ceps/pull/114) | Open proposal: upstream identity annotations in recipes |
+| [PURL metadata, draft CEP PR #63](https://github.com/conda/ceps/pull/63) | Open proposal: package records, transport, and backfill |
+| [Package SBOM storage, issue #127](https://github.com/conda/ceps/issues/127) | Open discussion; no accepted storage convention |
+
+Under CEP 49, our NumPy build becomes:
+
+```text
+pkg:conda/conda-forge/numpy@1.26.4?build=py310hd45542a_0&subdir=osx-arm64
+```
+
+The namespace here assumes `https://conda.anaconda.org`. Other hosts require an explicit `repository_url` even with a namespace. These fields replace the older `channel` qualifier. The [registered conda type in purl-spec v1.1.1](https://github.com/package-url/purl-spec/blob/v1.1.1/types/conda-definition.json) still forbids namespaces and uses `channel`; a [request to align it with CEP 49](https://github.com/package-url/purl-spec/issues/868) is open.
+
+### Declaring and preserving upstream PURLs
+
+[Draft CEP PR #114](https://github.com/conda/ceps/pull/114) proposes an `about.purls` recipe field, absent from our artifact:
+
+```yaml
+about:
+  purls:
+    - pkg:pypi/numpy@1.26.4
+```
+
+[Draft CEP PR #63](https://github.com/conda/ceps/pull/63) would carry it in `info/index.json` and channel records, or a `purls.json` sidecar; transport into installed records and lockfiles is unresolved. Our artifact has no PURLs under `extra`, but a single-output recipe can declare them there:
+
+```yaml
+extra:
+  purls:
+    - pkg:pypi/numpy@1.26.4
+```
+
+conda-build stores that in `info/about.json`, so it stops where the homepage did, before `conda-meta`; for split outputs, it can substitute the parent recipe's `extra`. [Rattler records](https://github.com/conda/rattler/pull/1303) and [Pixi lockfiles](https://github.com/conda/rattler/blob/main/crates/rattler_lock/src/parse/models/v7/conda_package_data.rs) have PURL fields, unlike the accepted [CEP 37 `conda-lock.yml` schema](https://conda.org/learn/ceps/cep-0037/), but a field doesn't mean builders or installers fill it.
+
+### Upstream identities for existing packages
+
+Backfill adds missing upstream identities to existing packages without changing the archives. [Draft CEP PR #63](https://github.com/conda/ceps/pull/63) discusses distributing PURLs via repodata, shards, or supplementary metadata. The ecosystem can adopt upstream PURLs without adopting backfill. Who records the evidence for a correction and how to resolve conflicts are still open questions. Corrections don't rewrite existing prefixes, lockfiles, or SBOMs; a revised inventory needs the corrected evidence (retained locally for offline exporters) and the mapping revision used.
+
+[prefix.dev's purl-associator](https://github.com/prefix-dev/purl-associator) publishes both inferred and reviewed entries in a [conda-forge mapping registry](https://prefix-dev.github.io/purl-associator/mappings.json) built from recipe and source context. Its [NumPy mapping](https://prefix-dev.github.io/purl-associator/mapping_packages/73.json) (checked November 23, 2026) makes `pkg:pypi/numpy` primary after [review](https://github.com/prefix-dev/purl-associator/blob/0177a1bf14102d4ba293d57b59d89521b43af661/mappings/contributions/2026-05-27T12-38-32-818Z--mgorny--jl1dd.json), keeping the [automatically proposed](https://github.com/prefix-dev/purl-associator/blob/0177a1bf14102d4ba293d57b59d89521b43af661/mappings/auto.json) `pkg:github/numpy/numpy` as an alternative. Mappings are keyed by conda name, mostly versionless (not enough for split outputs or old builds), and conda-forge-specific; confidence scores are heuristics, not proof of equivalent contents.
+
+Our SBOM identifies the conda archive by SHA-256. [Parselmouth's artifact-specific mapping](https://github.com/prefix-dev/parselmouth/pull/61) supplies the next link: [look up that digest](https://conda-mapping.prefix.dev/hash-v0/e3078108a4973e73c813b89228f4bd8095ec58f96ca29f55d2e45a6223a9a1db) for the name and version of [NumPy 1.26.4 on PyPI](https://pypi.org/project/numpy/1.26.4/) and the source tarball URL from [NumPy's v1.26.4 GitHub release](https://github.com/numpy/numpy/releases/tag/v1.26.4). It's an inferred association for those bytes, not a maintainer declaration or a bundled-code inventory.
+
+Parselmouth is a fallback, not a lookup every exporter should need. The draft CEPs aim for a general solution across channels: maintainers declare upstream identities per output, and tools carry them to the records exporters read. Neither draft requires a version. If the maintainer supplies the upstream version and tools preserve it, recipients could identify the release without a mapping service.
+
+## What our SBOM contains
+
+[conda-sboms 0.3.0](https://github.com/conda-incubator/conda-sboms/blob/0.3.0/docs/tutorials/getting-started.md) includes every resolved conda package supplied by `conda export`. With `--from-history`, it uses recorded requests to identify direct dependencies and keeps transitive packages in the SBOM. If requests are unavailable, it infers roots from the dependency graph. [Syft 1.54.1's conda cataloger](https://github.com/anchore/syft/blob/v1.54.1/syft/pkg/cataloger/conda/cataloger.go) reads `conda-meta/*.json` from the filesystem without running conda but doesn't turn its runtime requirements into dependency edges. Neither recovers an upstream PURL its input lacks.
+
+To [reproduce the export](https://conda-incubator.github.io/conda-sboms/tutorials/getting-started/) on `osx-arm64`, install the plugin where conda runs (normally `base`, conda >=26.3):
+
+```bash
+conda activate base
+conda install --channel conda-forge "conda-sboms=0.3.0"
+conda create --name sbom-demo --override-channels --channel conda-forge --yes \
+  "numpy=1.26.4=py310hd45542a_0" &&
+conda export --name sbom-demo --from-history \
+  --format cyclonedx-json --file sbom-demo.cdx.json
+```
+
+Our CycloneDX 1.7 export keeps NumPy's archive SHA-256 and connects its `libblas` requirement to the installed build. Here's that edge, other dependencies omitted, with the exporter's pre-[CEP 49](https://conda.org/learn/ceps/cep-0049/) identifiers; a later solve may pick another BLAS build:
+
+```json
+{
+  "ref": "pkg:conda/numpy@1.26.4?build=py310hd45542a_0&channel=conda-forge&subdir=osx-arm64&type=conda",
+  "dependsOn": [
+    "pkg:conda/libblas@3.11.0?build=11_h51639a9_openblas&channel=conda-forge&subdir=osx-arm64&type=conda"
+  ]
+}
+```
+
+The plugin doesn't inspect archives for bundled code or inventory pip installs and host libraries. Its [coverage field](https://github.com/conda-incubator/conda-sboms/blob/0.3.0/docs/reference/cyclonedx-json.md#completeness) is `unknown` unless the input reports omitted external packages, in which case it is `incomplete`. For planned environments, [`conda workspace sbom`](https://github.com/conda-incubator/conda-workspaces/blob/0.11.1/docs/how-to/sbom.md) exports an all-conda lockfile target without installing packages or downloading their archives, and [pixi-sbom](https://github.com/aesir-oss/pixi-sbom/releases/tag/v1.15.0) reads Pixi lockfiles.
+
+### The missing link to the upstream release
+
+With the export alone, the walk upstream stops at the conda archive. A propagated upstream association would add a link to `pkg:pypi/numpy@1.26.4` alongside the build, digest, and BLAS edge; source and repository evidence would still need a retained value or reference. In the target graph, dotted arrows are lookups, not the source code's route into the build:
+
+<div role="region" aria-label="NumPy software traceability diagram" tabIndex={0} style={{ overflowX: "auto", marginBottom: "1rem" }}>
+<div style={{ minWidth: "600px" }}>
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 24, "padding": 10}}}%%
+flowchart TD
+    accTitle: Target software traceability for NumPy
+    accDescr: The conda NumPy build depends on libblas. Dotted arrows show lookups of the PyPI release and its GitHub repository.
+    subgraph target["Target traceability<br/>Not current exporter output"]
+        environment["Installed environment"] -->|Contains| numpy["conda NumPy 1.26.4<br/>py310hd45542a_0<br/>osx-arm64"]
+        numpy -->|Depends on| blas["conda libblas 3.11.0<br/>11_h51639a9_openblas<br/>osx-arm64"]
+        numpy -.->|Corresponding upstream release| upstream["NumPy 1.26.4 on PyPI<br/>pkg:pypi/numpy@1.26.4"]
+        upstream -.->|Lists project repository| repo["GitHub repository<br/>numpy/numpy"]
+    end
+```
+
+</div>
+</div>
+
+The first lookup is missing from our export. The second works today: the [PyPI release metadata](https://pypi.org/pypi/numpy/1.26.4/json) lists `https://github.com/numpy/numpy` as its `Source` URL, which leads to the repository, not a second installed NumPy. The build's actual input was the GitHub source tarball named in the recipe.
+
+## How recipients can use the inventory
+
+Downstream tools can walk the traceability graph in both directions: up from an installed build to its upstream project, and down from an upstream advisory to builds that may contain the affected code.
+
+### Product inventories and license review
+
+A product inventory can combine application code, conda packages, and OS libraries; pip additions to a conda environment need their installed Python distribution metadata, which conda's records don't cover. If two packages link to the same separately installed `libblas`, the SBOM lists it once with an edge from each, showing which packages pick up a `libblas` upgrade on their next run; a copy bundled inside a package wouldn't change. Matching digests tell us the archive bytes are identical, even across channels.
+
+Package license declarations show what to examine; license files and bundled-component evidence add detail. Older declarations may be free text rather than SPDX expressions, and no declaration is a legal assessment. [conda-deny](https://github.com/Quantco/conda-deny) checks declarations from prefixes or Pixi lockfiles against policy, without an SBOM.
+
+### Finding the upstream project
+
+Upstream PURLs lead to services such as [deps.dev](https://docs.deps.dev/) for release and dependency data, and to registries and repositories for issues and current contacts. [Repology's maintainer needs a dataset with reliable Python identities](https://github.com/repology/repology-updater/issues/518#issuecomment-1276690149), not name maps or recipe lookups. These joins direct fixes or funding to the right project or channel.
+
+### Matching advisories to conda builds
+
+Advisories in [Open Source Vulnerabilities (OSV)](https://ossf.github.io/osv-schema/) and the [GitHub Advisory Database](https://github.com/github/advisory-database) name upstream packages; recorded upstream PURLs link those packages to candidate conda builds and the inventories that contain them. A match is a lead: patches, build options, and omitted code decide whether it applies to a build. [Basilisk](https://prefix-dev.github.io/basilisk/docs/architecture/matching/) matches conda-forge mappings against upstream advisory criteria without knowing patch status; [Anaconda's Advisory API](https://www.anaconda.com/docs/anaconda-platform/admin/advisory-api/get-advisory-feed) curates affected artifacts by conda PURL and SHA-256. Inventories need both identities. Co-author Jannis Leidel's unreleased [conda-advise](https://jezdez.github.io/conda-advise/) combines Parselmouth, OSV, and Basilisk for client warnings.
+
+A retained inventory can be re-evaluated as advisories change; a package without mapping or advisory coverage is unassessed, not clean.
+
+## What needs to change across tools
+
+With the [standardization of the conda ecosystem](./2026-03-11-conda-standards-ceps.md), builders, indexers, clients, and generators can implement one contract: Bioconda, NVIDIA, private channels, and others publish facts the same way, and downstream tools share ingestion logic. Some gaps need no new contract: Syft's cataloger doesn't populate a conda PURL, and its [SPDX checksum mapping](https://github.com/anchore/syft/blob/b254e6d92f28c3868a755f62fb3ca8f26e9fee76/syft/format/common/spdxhelpers/to_format_model.go#L569-L611) omits archive digests, both fixable with existing data.
+
+Installer choice mustn't determine identity: wheels installed by experimental [conda-pypi](https://github.com/conda/conda-pypi) stay wheel artifacts. Exporters should reconcile conda and Python metadata for the same files, avoiding double-counting while keeping bundled copies.
+
+The remaining work, along both graphs, and where to help (the CEP process approves standards):
+
+| Track | Where to start |
+| --- | --- |
+| **Standards** | Review the [draft CEP PRs](#what-the-standards-cover-today) and [purl-spec alignment](https://github.com/package-url/purl-spec/issues/868); bring examples to [sig-purls](https://github.com/conda-incubator/sig-purls/issues) |
+| **Declarations (stage 1)** | Once a field is accepted, feedstocks add upstream PURLs per output; meanwhile, improve [purl-associator](https://github.com/prefix-dev/purl-associator) mappings |
+| **Builders (stage 2)** | Write the field into `info/index.json`: [rattler-build support](https://github.com/prefix-dev/rattler-build/pull/1664) is open; [conda-build](https://github.com/conda/conda-build) delegates v1 recipes to rattler-build |
+| **Indexers (stage 3)** | [conda-index](https://github.com/conda/conda-index) and other channel tools publish the field, and backfilled corrections if a CEP adopts them |
+| **Clients and lockfiles (stage 4)** | conda, mamba, [Pixi](https://github.com/prefix-dev/pixi), and lockfile writers keep the field in `conda-meta` and lockfiles |
+| **Exporters (stage 5)** | conda-sboms [package SBOM fragments](https://github.com/conda-incubator/conda-sboms/issues/9); Syft [conda packages reported as PyPI](https://github.com/anchore/syft/issues/3395) and [dropped ownership relationships](https://github.com/anchore/syft/issues/4895) |
+| **Consumers** | Ingest propagated identities, as in the [Repology integration](https://github.com/conda-incubator/sig-purls/issues/4) |
+
+Generators can make better use of existing records now, and external mappings can help with older packages. A conformance test follows an output-specific annotation through archive, selected record, and prefix or lockfile into the export, covering:
+
+- Split outputs whose associations differ from the parent recipe's
+- Historical packages with missing fields and explicit unknowns
+- Corrected records with unchanged archive bytes
+- Same-named packages from different channels, with separate origins and evidence
+- Bundled components absent from runtime requirements
+- Build-only dependencies that must not become runtime components
+
+Propagation tests check that each tool preserves the metadata. Export validation checks how it appears in the SBOM.
+
+Customers and institutions need machine-readable inventories, too. The [EU Cyber Resilience Act](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng) includes an SBOM obligation for in-scope products, generally applicable from December 11, 2027; it doesn't require every open-source maintainer to publish one. Recipients can use the same inventory without access to the producer's environment.
+
+### Takeaways
+
+- **Propagation:** The draft CEPs propose where to record upstream PURLs. Builders, indexers, clients, and lockfile writers would need to carry them through to exporters.
+- **Traceability:** conda PURL, archive digest, and upstream PURL link an installed build to upstream projects and databases, and back.
+- **Scope:** an SBOM is a scoped view of traceability; package SBOMs add evidence to environment and product inventories.
+- **Remaining work:** export works with existing records today; missing declarations, lost transport, unused facts, and misrepresented relationships need different fixes.
