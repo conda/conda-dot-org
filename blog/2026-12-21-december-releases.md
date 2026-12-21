@@ -152,6 +152,10 @@ Full changelog: [0.4.0](https://github.com/conda/conda-self/releases/tag/0.4.0)
 - [conda-pypi 0.13.1](https://github.com/conda/conda-pypi/releases/tag/0.13.1) converts PEP 440 `~=` specifiers to explicit conda ranges, stops `<` bounds from matching pre-releases, and requires the CA bundle updated after the [eMudhra certificate compromise](/blog/2026-10-21-emudhra-security-updates). [conda-pypi 26.12.0](https://github.com/conda/conda-pypi/releases/tag/26.12.0) switches to calendar versioning and installs editable packages offline in a separate conda process, so background repodata downloads can't race the cache cleanup.
 - conda [26.9.1](https://github.com/conda/conda/releases/tag/26.9.1) through [26.9.4](https://github.com/conda/conda/releases/tag/26.9.4) and conda-build [26.9.1](https://github.com/conda/conda-build/releases/tag/26.9.1) fixed the 26.9 line in October. The fixes cover the archive-cache problem we noted in the [September post](/blog/2026-10-02-september-releases), `conda run` picking the wrong environment when conda-build is installed, solving from channels that use `extra_depends`, Windows launcher lookups, and the updated CA bundles.
 
+## See you at FOSDEM
+
+The [Package Management track](https://fosdem.org/2027/schedule/track/package-management/) at FOSDEM 2027 in Brussels runs on Sunday, 31 January, from 13:15 to 16:55 in room H.1301 (Cornil). At 16:10, conda maintainer [Agriya Khetarpal](https://fosdem.org/2027/schedule/speaker/tg9bcn/) presents [The case for dependency solver conformance: is conda's new solver the same as your old one?](https://fosdem.org/2027/schedule/event/fosdem-2027-13022-the-case-for-dependency-solver-conformance-is-conda-s-new-solver-the-same-as-your-old-one/)
+
 ## We ❤️ our community
 
 Thank you to everyone who contributed to these releases. Welcome to the first-time contributors to these projects:
