@@ -1,5 +1,24 @@
 [
   {
+    "title": "SBOMs for conda",
+    "slug": "sboms-for-conda",
+    "authors": [
+      "dbast",
+      "jezdez"
+    ],
+    "tags": [
+      "conda",
+      "packaging",
+      "distribution",
+      "sbom",
+      "standards",
+      "metadata"
+    ],
+    "description": "We follow one NumPy build from recipe to SBOM to show which conda metadata reaches the inventory today and where the link to its upstream release gets lost.",
+    "image": "img/blog/2026-12-21-sbom/banner.png",
+    "date": "2026-12-21T00:00:00"
+  },
+  {
     "title": "November 2026 Releases",
     "slug": "2026-12-15-november-releases",
     "authors": [
@@ -71,26 +90,5 @@
     ],
     "description": "Update conda, Mamba, Pixi, and CA packages after the eMudhra certificate compromise.",
     "date": "2026-10-21T00:00:00"
-  },
-  {
-    "title": "August and September 2026 Releases",
-    "slug": "2026-10-02-september-releases",
-    "authors": [
-      "jezdez"
-    ],
-    "tags": [
-      "announcement",
-      "conda",
-      "conda-build",
-      "conda-pypi",
-      "conda-rattler-solver",
-      "constructor",
-      "rattler",
-      "grayskull",
-      "conda-spawn"
-    ],
-    "description": "conda and conda-build 26.9.0 are out, with native Windows ARM64 launchers, package timestamp filtering, v1 recipe fixes, and more releases since July.\n",
-    "image": "img/blog/2026-10-02-september-releases/banner.png",
-    "date": "2026-10-02T00:00:00"
   }
 ]
