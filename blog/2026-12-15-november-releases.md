@@ -34,9 +34,9 @@ conda plugins install --name base --override-channels --channel conda-forge cond
 
 To update every installed plugin, run `conda plugins update --name base --all`.
 
-The plugin check doesn't vet a plugin's code, so only install plugins from sources you trust. If you use Anaconda Distribution or Miniconda, don't install conda-forge plugins into a `base` environment that uses `defaults`. The [plugin guide](https://docs.conda.io/projects/conda/en/26.11.x/user-guide/concepts/conda-plugins.html#managing-plugin-packages) shows how to use a separate environment instead.
+The plugin check doesn't vet a plugin's code, so only install plugins from sources you trust. If you use Anaconda Distribution or Miniconda, don't install conda-forge plugins into a `base` environment that uses `defaults`. The [plugin guide](https://docs.conda.io/projects/conda/en/stable/user-guide/concepts/conda-plugins.html#managing-plugin-packages) shows how to use a separate environment instead.
 
-If `base` is [frozen](/learn/ceps/cep-0022), conda shows the freeze reason and asks whether to override it for this one installation. In scripts, pass `--override-frozen`. `--yes` alone does not override a freeze.
+If `base` is [frozen](/learn/ceps/cep-0022), conda shows the freeze reason and asks whether to override it for this one installation. In scripts, pass `--override-frozen` to install to the frozen environment.
 
 With [conda-self 0.4.0](#changes-in-conda-self-040), `conda self install` is pending deprecation in favor of `conda plugins install --name base PACKAGE`, and `conda self update` now updates conda together with all installed plugins.
 
@@ -69,9 +69,9 @@ conda install --name base conda=26.11.0
 - `conda create` and `conda install` honor `--download-only` for package archives and `@EXPLICIT` files.
 - conda handles read timeouts and incomplete responses during shard and package downloads, and reports failed shard downloads as conda errors.
 - On Windows, package extraction retries when another process briefly holds a file open. Python 3.15 and later use `lib/python/site-packages`.
-- The [cheatsheet](https://docs.conda.io/projects/conda/en/26.11.x/user-guide/cheatsheet.html) PDF is now generated from the same data as the cheatsheet page instead of being maintained by hand.
+- The [cheatsheet](https://docs.conda.io/projects/conda/en/stable/user-guide/cheatsheet.html) PDF is now generated from the same data as the cheatsheet page instead of being maintained by hand.
 
-Two behaviors are pending deprecation for removal in 27.9. Plugin pre-command and post-command hooks will stop running for `conda run` and the shell activation commands (`activate`, `deactivate`, `reactivate`, and `hook`). Hooks for other commands keep working. On POSIX, `conda run --prefix <prefix> conda ...` will resolve `conda` from the target environment's `PATH` instead of from the installation you ran it with. To choose explicitly, use `${CONDA_EXE:-$(command -v conda)}` for the invoking installation or `python -m conda` for the target environment's.
+Two behaviors are pending deprecation for removal in 27.9. Plugin pre-command and post-command hooks will stop running for `conda run` and the shell activation commands (`activate`, `deactivate`, `reactivate`, and `hook`). Hooks for other commands keep working. On POSIX, `conda run --prefix <prefix> conda ...` will resolve `conda` from the target environment's `PATH` instead of from the installation you ran it with. To choose explicitly, use `${CONDA_EXE:-$(command -v conda)}` for the invoking installation or `python -m conda` for the target environment's `conda`.
 
 Full changelog: [26.11.0](https://github.com/conda/conda/releases/tag/26.11.0)
 
