@@ -1,6 +1,6 @@
 ---
 title: November 2026 Releases
-slug: 2026-12-15-november-releases
+slug: 2026-12-21-november-releases
 authors: [jezdez]
 tags:
   - announcement
@@ -15,7 +15,7 @@ tags:
   - conda-pypi
 description: |
   conda and conda-build 26.11.0 are out. conda can now install, update, and remove its own plugins, and constructor, conda-self, py-rattler, and others shipped releases too.
-image: img/blog/2026-12-15-november-releases/banner.png
+image: img/blog/2026-12-21-november-releases/banner.png
 ---
 
 conda and conda-build 26.11.0 are out. conda can now install, update, and remove its own plugins, and both releases support Python 3.15. Since our [October update](/blog/2026-11-10-october-releases), constructor, conda-self, conda-rattler-solver, py-rattler, and several other projects have shipped releases too.
@@ -44,7 +44,8 @@ With [conda-self 0.4.0](#changes-in-conda-self-040), `conda self install` is pen
 
 :::warning Security fixes
 
-TODO: Summarize this cycle's security fixes before publishing.
+- conda 26.11.0 no longer writes credentials from channel URLs to `repodata_record.json`, `urls.txt`, or the repodata cache state files ([GHSA-q487-9v5c-6q9g](https://github.com/conda/conda/security/advisories/GHSA-q487-9v5c-6q9g)). Files written by earlier versions keep them, so if your channel URLs contain credentials, rotate them.
+- constructor 3.18.0 keeps credentials embedded in channel URLs out of installers ([GHSA-g2fm-6fg4-cjwx](https://github.com/conda/constructor/security/advisories/GHSA-g2fm-6fg4-cjwx)). If you built installers against a channel with credentials in its URL, rebuild them and rotate those credentials.
 
 :::
 
@@ -116,7 +117,7 @@ py-rattler 0.29 updates the bundled resolvo solver. On 2,000 sampled conda-forge
 - `install()` can install `.whl` records from conda channels by converting them into conda packages in the package cache.
 - `ChannelPriority.VersionFirst` matches conda's `channel_priority: disabled`.
 - `solve()` accepts `additional_packages`, such as the records already installed in a prefix.
-- Shards are checked against the hash in the shard index before they are parsed or cached. The package cache records the hash of the archive it actually downloaded, so entries written by older versions are downloaded once more.
+- Shards are checked against the hash in the shard index before they are parsed or cached. The package cache records the hash of the archive it actually downloaded, so entries written by older versions are downloaded once more ([GHSA-xj39-m46x-hwpv](https://github.com/conda/rattler/security/advisories/GHSA-xj39-m46x-hwpv)).
 
 This release has a breaking change: `Gateway.query()`, `Gateway.names()`, and `solve()` apply `PackageFormatSelection.PREFER_CONDA` to every source, so sharded channels return fewer duplicate `.tar.bz2` records and no `.whl` records unless you ask for them. Pass `package_format_selection` to choose explicitly.
 
