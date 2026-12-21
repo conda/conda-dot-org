@@ -1,88 +1,93 @@
 [
   {
-    "title": "Conda and pip are two ecosystems, not just tools",
-    "slug": "2026-05-07-conda-and-pip-ecosystems",
+    "title": "SBOMs for conda",
+    "slug": "sboms-for-conda",
     "authors": [
-      "forgottenprogramme"
-    ],
-    "tags": [
-      "conda",
-      "pip",
-      "packaging ecosystems",
-      "python packaging"
-    ],
-    "description": "`conda` and `pip` are two parallel ecosystems trying to solve different problems rather than two competing tools",
-    "image": "img/blog/2026-04-06-march-releases/banner.jpg",
-    "date": "2026-05-07T00:00:00"
-  },
-  {
-    "title": "Introducing conda-workspaces",
-    "slug": "introducing-conda-workspaces",
-    "authors": [
+      "dbast",
       "jezdez"
     ],
     "tags": [
       "conda",
-      "conda-incubator",
-      "plugin",
-      "workspaces",
-      "tasks",
-      "release"
+      "packaging",
+      "distribution",
+      "sbom",
+      "standards",
+      "metadata"
     ],
-    "description": "A new conda plugin that brings pixi-style project workspaces and a built-in task runner to conda, with a single multi-platform conda.lock and full reuse of conda's existing solver, channels, and authentication.",
-    "image": "img/blog/2026-04-27-introducing-conda-workspaces/banner.jpg",
-    "image_credit": "<a href=\"https://www.pexels.com/photo/organized-workshop-with-hand-tools-and-clamps-34471533/\">Ahimsa - OM on Pexels</a>",
-    "date": "2026-04-27T00:00:00"
+    "description": "We follow one NumPy build from recipe to SBOM to show which conda metadata reaches the inventory today and where the link to its upstream release gets lost.",
+    "image": "img/blog/2026-12-21-sbom/banner.png",
+    "date": "2026-12-21T00:00:00"
   },
   {
-    "title": "Building a Better conda CLI: A Vision",
-    "slug": "2026-04-17-vision-for-conda-cli",
-    "authors": [
-      "danyeaw"
-    ],
-    "tags": [
-      "conda",
-      "vision"
-    ],
-    "description": "A vision for the conda CLI in 2026: making conda fast, trusted, and delightful.",
-    "image": "img/blog/2026-04-17-vision-for-conda-cli/banner.png",
-    "image_credit": "<a href=\"https://unsplash.com/de/@mcnoble?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText\">Matt Noble on Unsplash</a>",
-    "date": "2026-04-17T00:00:00"
-  },
-  {
-    "title": "March 2026 Releases",
-    "slug": "2026-04-06-march-releases",
+    "title": "October 2026 Releases",
+    "slug": "2026-11-10-october-releases",
     "authors": [
       "kenodegard"
     ],
     "tags": [
       "announcement",
       "conda",
-      "conda-build",
-      "conda-libmamba-solver",
-      "conda-content-trust",
       "conda-rattler-solver",
-      "conda-standalone",
-      "constructor",
-      "conda-pypi"
+      "conda-pycosat-solver",
+      "conda-libmamba-solver",
+      "rattler"
     ],
-    "description": "conda 26.3.x, conda-build 26.3.0, conda-libmamba-solver 26.3.0, conda-content-trust 0.3.0, constructor 3.15.x, conda-pypi 0.5/0.6, and more have shipped! \ud83c\udf89\n",
-    "image": "img/blog/2026-04-06-march-releases/banner.jpg",
-    "date": "2026-04-06T00:00:00"
+    "description": "conda 26.10.0 makes Rattler the default solver, ships the classic solver as conda-pycosat-solver, and updates libmamba and py-rattler.\n",
+    "image": "img/blog/2026-11-10-october-releases/banner.png",
+    "date": "2026-11-10T00:00:00"
   },
   {
-    "title": "Standardization of the conda ecosystem",
-    "slug": "2026-03-11-conda-standards-ceps",
+    "title": "Bringing v1 recipes to conda-build",
+    "slug": "2026-11-09-conda-build-v1",
     "authors": [
+      "jsmolic",
       "jaimergp"
     ],
+    "image": "img/blog/2026-11-09-conda-build-v1/banner.jpg",
+    "image_credit": "Photo by <a href=\"https://unsplash.com/@ugmonk?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText\">Jeff Sheldon</a> on <a href=\"https://unsplash.com/photos/closeup-photo-of-turned-on-ipad-with-rack-on-table-6MT4_Ut8a3Y\">Unsplash</a>",
     "tags": [
-      "specifications",
-      "ceps"
+      "announcement",
+      "conda-build"
     ],
-    "description": "How the conda ecosystem adopted a new set of voted standards and specifications",
-    "image": "img/blog/2026-03-11-conda-standards-ceps/banner.jpg",
-    "image_credit": "Photo by <a href=\"https://unsplash.com/@alex_skobe?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText\">Alex Skobe</a> on <a href=\"https://unsplash.com/photos/a-single-mushroom-growing-on-mossy-ground-sQwqZO9qsso?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText\">Unsplash</a>",
-    "date": "2026-03-11T00:00:00"
+    "description": "conda-build can now build v1 recipes, bringing a standardized, schema-validated recipe format to a familiar UX.",
+    "date": "2026-11-09T00:00:00"
+  },
+  {
+    "title": "Security updates for conda, Mamba, and Pixi",
+    "slug": "2026-10-21-emudhra-security-updates",
+    "authors": [
+      "jezdez"
+    ],
+    "image": "img/blog/2026-10-21-emudhra-security-updates/banner.png",
+    "tags": [
+      "announcement",
+      "conda",
+      "mamba",
+      "pixi",
+      "security"
+    ],
+    "description": "Update conda, Mamba, Pixi, and CA packages after the eMudhra certificate compromise.",
+    "date": "2026-10-21T00:00:00"
+  },
+  {
+    "title": "August and September 2026 Releases",
+    "slug": "2026-10-02-september-releases",
+    "authors": [
+      "jezdez"
+    ],
+    "tags": [
+      "announcement",
+      "conda",
+      "conda-build",
+      "conda-pypi",
+      "conda-rattler-solver",
+      "constructor",
+      "rattler",
+      "grayskull",
+      "conda-spawn"
+    ],
+    "description": "conda and conda-build 26.9.0 are out, with native Windows ARM64 launchers, package timestamp filtering, v1 recipe fixes, and more releases since July.\n",
+    "image": "img/blog/2026-10-02-september-releases/banner.png",
+    "date": "2026-10-02T00:00:00"
   }
 ]
