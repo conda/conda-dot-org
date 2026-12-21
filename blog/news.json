@@ -1,5 +1,24 @@
 [
   {
+    "title": "Introducing conda-workspaces",
+    "slug": "introducing-conda-workspaces",
+    "authors": [
+      "jezdez"
+    ],
+    "tags": [
+      "conda",
+      "conda-incubator",
+      "plugin",
+      "workspaces",
+      "tasks",
+      "lockfiles"
+    ],
+    "description": "conda-workspaces is a conda plugin for projects that need more than one environment: one manifest for environments, platforms, and tasks, a single conda.lock for every platform, and conda's own solver, channels, and authentication underneath.",
+    "image": "img/blog/2027-01-07-introducing-conda-workspaces/banner.jpg",
+    "image_credit": "<a href=\"https://www.pexels.com/photo/organized-workshop-with-hand-tools-and-clamps-34471533/\">Ahimsa - OM on Pexels</a>",
+    "date": "2027-01-07T00:00:00"
+  },
+  {
     "title": "SBOMs for conda",
     "slug": "sboms-for-conda",
     "authors": [
@@ -68,26 +87,5 @@
     ],
     "description": "Update conda, Mamba, Pixi, and CA packages after the eMudhra certificate compromise.",
     "date": "2026-10-21T00:00:00"
-  },
-  {
-    "title": "August and September 2026 Releases",
-    "slug": "2026-10-02-september-releases",
-    "authors": [
-      "jezdez"
-    ],
-    "tags": [
-      "announcement",
-      "conda",
-      "conda-build",
-      "conda-pypi",
-      "conda-rattler-solver",
-      "constructor",
-      "rattler",
-      "grayskull",
-      "conda-spawn"
-    ],
-    "description": "conda and conda-build 26.9.0 are out, with native Windows ARM64 launchers, package timestamp filtering, v1 recipe fixes, and more releases since July.\n",
-    "image": "img/blog/2026-10-02-september-releases/banner.png",
-    "date": "2026-10-02T00:00:00"
   }
 ]
