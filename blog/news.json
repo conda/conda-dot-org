@@ -15,8 +15,8 @@
       "metadata"
     ],
     "description": "How conda's metadata propagation graph supplies the evidence for software traceability, connecting environments to exact builds and upstream releases through SBOMs.",
-    "image": "img/blog/2026-12-08-sbom/banner.png",
-    "date": "2026-12-08T00:00:00"
+    "image": "img/blog/2026-12-21-sbom/banner.png",
+    "date": "2026-12-21T00:00:00"
   },
   {
     "title": "October 2026 Releases",
