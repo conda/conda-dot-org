@@ -14,7 +14,7 @@
       "standards",
       "metadata"
     ],
-    "description": "How conda's metadata propagation graph supplies the evidence for software traceability, connecting environments to exact builds and upstream releases through SBOMs.",
+    "description": "We follow one NumPy build from recipe to SBOM to show which conda metadata reaches the inventory today and where the link to its upstream release gets lost.",
     "image": "img/blog/2026-12-21-sbom/banner.png",
     "date": "2026-12-21T00:00:00"
   },
