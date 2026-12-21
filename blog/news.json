@@ -34,7 +34,8 @@
       "conda-self",
       "conda-spawn",
       "conda-standalone",
-      "conda-pypi"
+      "conda-pypi",
+      "conda-libmamba-solver"
     ],
     "description": "conda and conda-build 26.11.0 are out. conda can now install, update, and remove its own plugins, and constructor, conda-self, py-rattler, and others shipped releases too.\n",
     "image": "img/blog/2026-12-21-november-releases/banner.png",

@@ -13,6 +13,7 @@ tags:
   - conda-spawn
   - conda-standalone
   - conda-pypi
+  - conda-libmamba-solver
 description: |
   conda and conda-build 26.11.0 are out. conda can now install, update, and remove its own plugins, and constructor, conda-self, py-rattler, and others shipped releases too.
 image: img/blog/2026-12-21-november-releases/banner.png
@@ -46,6 +47,7 @@ With [conda-self 0.4.0](#changes-in-conda-self-040), `conda self install` is pen
 
 - conda 26.11.0 no longer writes credentials from channel URLs to `repodata_record.json`, `urls.txt`, or the repodata cache state files ([GHSA-q487-9v5c-6q9g](https://github.com/conda/conda/security/advisories/GHSA-q487-9v5c-6q9g)). Files written by earlier versions keep them, so if your channel URLs contain credentials, rotate them.
 - constructor 3.18.0 keeps credentials embedded in channel URLs out of installers ([GHSA-g2fm-6fg4-cjwx](https://github.com/conda/constructor/security/advisories/GHSA-g2fm-6fg4-cjwx)). If you built installers against a channel with credentials in its URL, rebuild them and rotate those credentials.
+- py-rattler 0.30.0 no longer writes credentials from spec URLs to `conda-meta` when installing ([GHSA-xg9g-67xh-j4g9](https://github.com/conda/rattler/security/advisories/GHSA-xg9g-67xh-j4g9)). Environments created with earlier versions keep them, so rotate any token that may be in an environment or image.
 
 :::
 
@@ -106,11 +108,11 @@ Full changelog: [3.18.0](https://github.com/conda/constructor/releases/tag/3.18.
 
 Solves on large environments are faster, because spec collection, retries, pin-conflict checks, and error reporting no longer repeat work. Solves from an offline package cache skip empty cache repositories, and keep `noarch` packages available when the cache also holds native packages for the same platform. The documentation now describes the solver as stable and as conda's default since 26.10.
 
-This release still requires `py-rattler` 0.28, so let conda select the compatible version instead of installing py-rattler 0.29 into `base`.
+This release still requires `py-rattler` 0.28, so let conda select the compatible version instead of installing py-rattler 0.29 or 0.30 into `base`.
 
 Full changelog: [26.11.0](https://github.com/conda/conda-rattler-solver/releases/tag/26.11.0)
 
-## Changes in py-rattler [0.29.0](https://github.com/conda/rattler/releases/tag/py-rattler-v0.29.0)
+## Changes in py-rattler [0.29.0](https://github.com/conda/rattler/releases/tag/py-rattler-v0.29.0) / [0.30.0](https://github.com/conda/rattler/releases/tag/py-rattler-v0.30.0) / [0.30.2](https://github.com/conda/rattler/releases/tag/py-rattler-v0.30.2)
 
 py-rattler 0.29 updates the bundled resolvo solver. On 2,000 sampled conda-forge solves, total time dropped by 47%, and the median solve went from 145 ms to 71 ms. Indexing got faster too: a 411 MB package now takes 3.8 s instead of 8.4 s.
 
@@ -121,7 +123,15 @@ py-rattler 0.29 updates the bundled resolvo solver. On 2,000 sampled conda-forge
 
 This release has a breaking change: `Gateway.query()`, `Gateway.names()`, and `solve()` apply `PackageFormatSelection.PREFER_CONDA` to every source, so sharded channels return fewer duplicate `.tar.bz2` records and no `.whl` records unless you ask for them. Pass `package_format_selection` to choose explicitly.
 
-Full changelog: [0.29.0](https://github.com/conda/rattler/releases/tag/py-rattler-v0.29.0)
+py-rattler 0.30 speeds up solves again: with resolvo 0.13.2, `solve()` is 12% to 65% faster on the conda-forge benchmarks and allocates about half as much memory. Wheels are also about a third smaller.
+
+- When a solve fails, `SolverError` names the conflicting package and lists the requested specs that caused the conflict.
+- Dependencies written as `channel::name`, such as `conda-forge::zlib`, now resolve and only accept builds from that channel.
+- `install()` rejects a `python_site_packages_path` that points outside the prefix ([GHSA-52mw-6f77-725j](https://github.com/conda/rattler/security/advisories/GHSA-52mw-6f77-725j)), and `.conda` archives with extra, mismatched, or duplicate members ([GHSA-pfr5-c4rw-gq5h](https://github.com/conda/rattler/security/advisories/GHSA-pfr5-c4rw-gq5h)).
+
+py-rattler 0.30 has a breaking change too: `Version()` raises `InvalidVersionError` for a version that contains `-`, so write `_` instead. `VersionSpec` and `MatchSpec` still read `-` as `_`.
+
+Full changelogs: [0.29.0](https://github.com/conda/rattler/releases/tag/py-rattler-v0.29.0), [0.30.0](https://github.com/conda/rattler/blob/py-rattler-v0.30.0/py-rattler/CHANGELOG.md), [0.30.2](https://github.com/conda/rattler/releases/tag/py-rattler-v0.30.2)
 
 ## Changes in conda-self [0.4.0](https://github.com/conda/conda-self/releases/tag/0.4.0)
 
@@ -137,8 +147,9 @@ Full changelog: [0.4.0](https://github.com/conda/conda-self/releases/tag/0.4.0)
 ## Other releases
 
 - [conda-standalone 26.10.0](https://github.com/conda/conda-standalone/releases/tag/26.10.0) bundles conda 26.10.0, conda-libmamba-solver 26.10.1, libmambapy 2.10.0, and Python 3.14.10. It prefers the build prefix over system libraries in `LD_LIBRARY_PATH` and bundles CA certificates in conda-forge builds.
+- [conda-libmamba-solver 26.12.0](https://github.com/conda/conda-libmamba-solver/releases/tag/26.12.0) falls back to `repodata.json` when a channel doesn't provide the requested repodata file, keeps `build_number=0` in specs passed to libmamba, and allows Python updates that requested packages need while keeping Python installed. It also supports Python 3.14 and 3.15.
 - [conda-spawn 0.3.0](https://github.com/conda/conda-spawn/releases/tag/0.3.0) keeps conda commands working in spawned POSIX and PowerShell sessions after `conda init`, and fixes activation in `cmd.exe` with newer conda versions.
-- [conda-pypi 0.13.1](https://github.com/conda/conda-pypi/releases/tag/0.13.1) converts PEP 440 `~=` specifiers to explicit conda ranges, stops `<` bounds from matching pre-releases, and requires the CA bundle updated after the [eMudhra certificate compromise](/blog/2026-10-21-emudhra-security-updates).
+- [conda-pypi 0.13.1](https://github.com/conda/conda-pypi/releases/tag/0.13.1) converts PEP 440 `~=` specifiers to explicit conda ranges, stops `<` bounds from matching pre-releases, and requires the CA bundle updated after the [eMudhra certificate compromise](/blog/2026-10-21-emudhra-security-updates). [conda-pypi 26.12.0](https://github.com/conda/conda-pypi/releases/tag/26.12.0) switches to calendar versioning and installs editable packages offline in a separate conda process, so background repodata downloads can't race the cache cleanup.
 - conda [26.9.1](https://github.com/conda/conda/releases/tag/26.9.1) through [26.9.4](https://github.com/conda/conda/releases/tag/26.9.4) and conda-build [26.9.1](https://github.com/conda/conda-build/releases/tag/26.9.1) fixed the 26.9 line in October. The fixes cover the archive-cache problem we noted in the [September post](/blog/2026-10-02-september-releases), `conda run` picking the wrong environment when conda-build is installed, solving from channels that use `extra_depends`, Windows launcher lookups, and the updated CA bundles.
 
 ## We ❤️ our community
@@ -146,6 +157,7 @@ Full changelog: [0.4.0](https://github.com/conda/conda-self/releases/tag/0.4.0)
 Thank you to everyone who contributed to these releases. Welcome to the first-time contributors to these projects:
 
 - [@aryansinha1908](https://github.com/aryansinha1908) in [conda#16988](https://github.com/conda/conda/pull/16988)
+- [@ayushmishra-18](https://github.com/ayushmishra-18) in [conda-pypi#586](https://github.com/conda/conda-pypi/pull/586)
 - [@Damox101za](https://github.com/Damox101za) in [conda#16966](https://github.com/conda/conda/pull/16966)
 - [@danyeaw](https://github.com/danyeaw) in [constructor#1423](https://github.com/conda/constructor/pull/1423)
 - [@fefezey](https://github.com/fefezey) in [conda#16978](https://github.com/conda/conda/pull/16978)
