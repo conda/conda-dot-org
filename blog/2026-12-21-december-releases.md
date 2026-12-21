@@ -104,13 +104,18 @@ Full changelog: [26.11.0](https://github.com/conda/conda-build/releases/tag/26.1
 
 Full changelog: [3.18.0](https://github.com/conda/constructor/releases/tag/3.18.0)
 
-## Changes in conda-rattler-solver [26.11.0](https://github.com/conda/conda-rattler-solver/releases/tag/26.11.0)
+## Changes in conda-rattler-solver [26.11.0](https://github.com/conda/conda-rattler-solver/releases/tag/26.11.0) / [26.12.0](https://github.com/conda/conda-rattler-solver/releases/tag/26.12.0)
 
 Solves on large environments are faster, because spec collection, retries, pin-conflict checks, and error reporting no longer repeat work. Solves from an offline package cache skip empty cache repositories, and keep `noarch` packages available when the cache also holds native packages for the same platform. The documentation now describes the solver as stable and as conda's default since 26.10.
 
-This release still requires `py-rattler` 0.28, so let conda select the compatible version instead of installing py-rattler 0.29 or 0.30 into `base`.
+conda-rattler-solver 26.12.0 moves to [py-rattler 0.29 and 0.30](#changes-in-py-rattler-0290--0300--0302) and requires Python 3.11 or newer.
 
-Full changelog: [26.11.0](https://github.com/conda/conda-rattler-solver/releases/tag/26.11.0)
+- Solves no longer downgrade or remove the conda you are running. Update-all solves keep it at its installed version or newer, and `conda remove` fails with an error instead of removing conda or downgrading it along with one of its dependencies. A pin that asks for an older conda still applies.
+- `conda upgrade` behaves like `conda update` and no longer downgrades installed packages.
+- `channel_priority: disabled` maps to rattler's `VersionFirst` mode. The highest version still wins, and a tie between candidates with the same version now goes to the higher-priority channel, as in the classic and libmamba solvers.
+- Creating an empty environment offline works when no repodata is cached.
+
+Full changelogs: [26.11.0](https://github.com/conda/conda-rattler-solver/releases/tag/26.11.0), [26.12.0](https://github.com/conda/conda-rattler-solver/releases/tag/26.12.0)
 
 ## Changes in py-rattler [0.29.0](https://github.com/conda/rattler/releases/tag/py-rattler-v0.29.0) / [0.30.0](https://github.com/conda/rattler/releases/tag/py-rattler-v0.30.0) / [0.30.2](https://github.com/conda/rattler/releases/tag/py-rattler-v0.30.2)
 
