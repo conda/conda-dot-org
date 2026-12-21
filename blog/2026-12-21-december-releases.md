@@ -1,6 +1,6 @@
 ---
-title: November 2026 Releases
-slug: 2026-12-21-november-releases
+title: November and December 2026 Releases
+slug: 2026-12-21-december-releases
 authors: [jezdez]
 tags:
   - announcement
@@ -16,7 +16,7 @@ tags:
   - conda-libmamba-solver
 description: |
   conda and conda-build 26.11.0 are out. conda can now install, update, and remove its own plugins, and constructor, conda-self, py-rattler, and others shipped releases too.
-image: img/blog/2026-12-21-november-releases/banner.png
+image: img/blog/2026-12-21-december-releases/banner.png
 ---
 
 conda and conda-build 26.11.0 are out. conda can now install, update, and remove its own plugins, and both releases support Python 3.15. Since our [October update](/blog/2026-11-10-october-releases), constructor, conda-self, conda-rattler-solver, py-rattler, and several other projects have shipped releases too.
