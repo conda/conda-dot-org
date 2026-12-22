@@ -11,9 +11,9 @@ image_credit: <a href="https://www.pexels.com/photo/organized-workshop-with-hand
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-[conda-workspaces](https://github.com/conda-incubator/conda-workspaces) is a conda plugin for projects that need more than one environment. You describe the environments, the platforms you support, and the commands you run in a single manifest. The plugin solves and installs each environment with conda, records the result in one `conda.lock` that covers every platform, and runs your tasks in the right environment. It reads `conda.toml`, and it also reads `pixi.toml` and the `[tool.pixi]` tables in `pyproject.toml`, so you can point it at a pixi project's existing manifest.
+[conda-workspaces](https://github.com/conda-incubator/conda-workspaces) is a conda plugin for projects that need more than one environment. You describe the environments, the platforms you support, and the commands you run in a single manifest. The plugin solves and installs each environment with conda, records the result in one `conda.lock` that covers every platform, and runs your tasks in the right environment. Its own format is `conda.toml`, but it also reads `pixi.toml` and the `[tool.pixi]` tables in `pyproject.toml`, so you can point it at an existing pixi project.
 
-Last April, Dan Yeaw's [Building a Better conda CLI: A Vision](/blog/2026-04-17-vision-for-conda-cli) named a declarative `conda.toml` as one of conda's goals and pointed to conda-workspaces as the place where that idea was being explored. The plugin was a proof of concept then. Fourteen releases later, at [0.14.1](https://conda-incubator.github.io/conda-workspaces/changelog/), it has a written `conda.toml` specification with a JSON schema, installs that skip the solver when the lockfile is current, and commands for handing a workspace to someone who doesn't have your checkout.
+Last April, Dan Yeaw's [Building a Better conda CLI: A Vision](/blog/2026-04-17-vision-for-conda-cli) made the case for a declarative `conda.toml` and mentioned conda-workspaces, then a proof of concept, as already exploring it. Fourteen releases later, at [0.14.1](https://conda-incubator.github.io/conda-workspaces/changelog/), it has a written `conda.toml` specification with a JSON schema, installs that skip the solver when the lockfile is current, and commands for handing a workspace to someone who doesn't have your checkout.
 
 <!-- truncate -->
 
@@ -21,7 +21,7 @@ Last April, Dan Yeaw's [Building a Better conda CLI: A Vision](/blog/2026-04-17-
 
 It's the first thing most people ask. [pixi](https://pixi.sh), from [prefix.dev](https://prefix.dev), is a complete stack: the workspace manifest plus a Rust runtime ([resolvo](https://github.com/prefix-dev/resolvo) for solving and the [rattler](https://github.com/conda/rattler) crates for conda packages), shipped as a single binary. conda-workspaces takes the manifest part and runs it on conda instead.
 
-Below the manifest, everything is conda: your configured solver (libmamba unless you've changed it), conda's package cache and transactions, and the channels, mirrors, and authentication already in your `.condarc`. Environments are ordinary conda prefixes under `.conda/envs/`, so `conda activate .conda/envs/test` and `conda list` work on them as usual. pixi writes to `.pixi/envs/` and `pixi.lock`, while conda-workspaces writes to `.conda/envs/` and `conda.lock`, so both tools can work from the same `pixi.toml` in one checkout without touching each other's files.
+That means your configured solver (libmamba unless you've changed it), conda's package cache and transactions, and whatever channels and authentication your `.condarc` already sets up. Environments are ordinary conda prefixes under `.conda/envs/`, so `conda activate .conda/envs/test` and `conda list` work on them as usual. pixi writes to `.pixi/envs/` and `pixi.lock`, while conda-workspaces writes to `.conda/envs/` and `conda.lock`, so both tools can work from the same `pixi.toml` in one checkout without touching each other's files.
 
 ```mermaid
 flowchart LR
@@ -32,10 +32,10 @@ flowchart LR
     C --> Ci[conda solver + transactions<br/>.conda/envs/<br/>conda.lock]
 ```
 
-The shared part is the core of the format: workspace settings, dependencies, features, environments, platforms, and tasks. A few pixi features have no equivalent. pixi-build and its `[package]` table aren't supported, and `solve-group` is accepted but has no effect. [Coming from pixi](https://conda-incubator.github.io/conda-workspaces/tutorials/coming-from/pixi/) lists the differences.
+The two tools share the core of the format: workspace settings, dependencies, features, environments, platforms, and tasks. A few pixi features have no equivalent here. pixi-build and its `[package]` table aren't supported, and `solve-group` is accepted but has no effect. [Coming from pixi](https://conda-incubator.github.io/conda-workspaces/tutorials/coming-from/pixi/) lists the differences.
 
 :::tip[Definition]
-A workspace is a directory with a manifest (`conda.toml`, `pixi.toml`, or `pyproject.toml`) that declares one or more named environments, the features they are composed from (reusable groups of dependencies, channels, activation scripts, and environment variables), the platforms the workspace supports, and optional tasks. The directory that holds the manifest is the workspace root. Installing the workspace creates each environment as a conda prefix under `.conda/envs/<name>/`.
+A workspace is a directory with a manifest (`conda.toml`, `pixi.toml`, or `pyproject.toml`) that declares one or more named environments, the features they are composed from (reusable groups of dependencies, channels, activation scripts, and environment variables), the platforms the workspace supports, and optional tasks. Installing the workspace creates each environment as a conda prefix under `.conda/envs/<name>/`.
 :::
 
 ## A first workspace
@@ -61,7 +61,7 @@ conda-workspaces needs conda 26.3 or later. Install it into conda's `base` envir
 
 Both give you the `cw` and `ct` shortcuts. Installing into `base` also adds the `conda workspace` (or `conda ws`) and `conda task` subcommands.
 
-The fastest start is `quickstart`. It writes a manifest, adds the packages you name, installs the environment, and opens a shell in it:
+To get going quickly, use `quickstart`. It writes a manifest, adds the packages you name, installs the environment, and opens a shell in it:
 
 ```bash
 mkdir my-project && cd my-project
@@ -113,14 +113,14 @@ After the first install, `conda.lock` sits next to the manifest. Commit both. Th
 
 ## Why another workspace tool?
 
-Project-scoped conda environments are an old idea. [anaconda-project](https://github.com/anaconda/anaconda-project) attached environments, commands, and downloads to a manifest years ago, and [conda-project](https://github.com/conda-incubator/conda-project) carried that model forward with [conda-lock](https://github.com/conda/conda-lock) for reproducibility. [conda-devenv](https://github.com/ESSS/conda-devenv) took another route, adding Jinja2 templates and includes to `environment.yml`. Each of them defined its own manifest format, and no other tool reads those formats.
+Project-scoped conda environments are an old idea. [anaconda-project](https://github.com/anaconda/anaconda-project) attached environments, commands, and downloads to a manifest years ago, and [conda-project](https://github.com/conda-incubator/conda-project) carried that model forward with [conda-lock](https://github.com/conda/conda-lock) for reproducibility. [conda-devenv](https://github.com/ESSS/conda-devenv) took another route, adding Jinja2 templates and includes to `environment.yml`. Each of them defined its own manifest format.
 
-pixi showed what a TOML workspace manifest could do: environments composed from features, per-platform targets, and a task runner in the same file. conda-workspaces uses that format deliberately, so pixi users and conda users can share one file.
+pixi showed what a TOML workspace manifest could do: environments composed from features, per-platform targets, and a task runner in the same file. conda-workspaces builds on that format instead of adding another one, so pixi users and conda users can share a file.
 
-conda-workspaces lets you use that manifest from an existing conda installation. Solving goes through conda's solver plugins, installation through conda's transactions, lockfiles through [conda-lockfiles](https://github.com/conda/conda-lockfiles), and PyPI dependencies through [conda-pypi](https://github.com/conda/conda-pypi). Teams that run private channels or custom authentication can adopt workspaces without changing either.
+The work itself is left to conda and its plugins. Solving goes through conda's solver plugins, installation through conda's transactions, lockfiles through [conda-lockfiles](https://github.com/conda/conda-lockfiles), and PyPI dependencies through [conda-pypi](https://github.com/conda/conda-pypi). Teams that run private channels or custom authentication can adopt workspaces without changing either.
 
 :::info[Where this is going]
-The [Vision](/blog/2026-04-17-vision-for-conda-cli) post describes `conda.toml` as an ecosystem-wide project file. conda-workspaces is where that format is being worked out in practice. The [`conda.toml` specification](https://conda-incubator.github.io/conda-workspaces/reference/conda-toml-spec/) and its [JSON schema](https://github.com/conda-incubator/conda-workspaces/blob/main/schema/conda-toml-1.schema.json) describe the format as conda-workspaces implements it today, and they are the starting point for a CEP ([tracking issue](https://github.com/conda-incubator/conda-workspaces/issues/52)). For now it is a plugin you install. The aim is that a workspace you write today keeps working if workspace support moves into conda itself.
+The [Vision](/blog/2026-04-17-vision-for-conda-cli) post describes `conda.toml` as an ecosystem-wide project file. The [`conda.toml` specification](https://conda-incubator.github.io/conda-workspaces/reference/conda-toml-spec/) and its [JSON schema](https://github.com/conda-incubator/conda-workspaces/blob/main/schema/conda-toml-1.schema.json) describe what conda-workspaces implements today and are the starting point for a CEP ([tracking issue](https://github.com/conda-incubator/conda-workspaces/issues/52)). For now, conda-workspaces is a plugin you install. The aim is that a workspace you write today keeps working if workspace support moves into conda itself.
 :::
 
 ## What you can do with it
@@ -140,7 +140,7 @@ To add an existing `environment.yml` to a workspace as one more environment, giv
 
 ### Environments built from features
 
-A feature is a reusable group of dependencies, channels, activation scripts, or environment variables. Environments combine features, and every environment also gets the top-level dependencies unless it opts out:
+Environments combine features, and each one also gets the top-level dependencies unless it opts out:
 
 ```toml
 [feature.test.dependencies]
@@ -156,7 +156,7 @@ docs = { features = ["docs"] }
 ci = { features = ["test", "docs"] }
 ```
 
-Each environment is solved on its own and installed under `.conda/envs/<name>/`. Day-to-day changes go through the CLI, which edits the manifest in place, updates `conda.lock`, and installs into the environments the change affects:
+Each environment is solved on its own and installed under `.conda/envs/<name>/`. You can edit the manifest by hand or let the CLI do it. The CLI edits the manifest in place, updates `conda.lock`, and installs into the environments the change affects:
 
 ```bash
 conda workspace add pandas                       # shared by every environment
@@ -178,15 +178,15 @@ httpx = ">=0.27"
 my-package = { path = ".", editable = true }
 ```
 
-Versioned PyPI dependencies are mapped to conda names and solved in the same call as the conda dependencies, so a conflict between the two shows up as one solver error instead of a broken environment after a `pip install`. Local path packages, editable or not, are built by conda-pypi after the main solve. Git and URL dependencies are accepted for pixi compatibility but aren't installed yet.
+Versioned PyPI dependencies are mapped to conda names and solved in the same call as the conda dependencies, so if the two conflict, the solve fails and you find out before anything is installed. Local path packages, editable or not, are built by conda-pypi after the main solve. Git and URL dependencies are accepted for pixi compatibility but aren't installed yet.
 
-This needs [conda-pypi](https://github.com/conda/conda-pypi), [conda-rattler-solver](https://github.com/conda/conda-rattler-solver), and the `conda-pypi` channel, which serves pure-Python packages from PyPI as conda packages (the [conda-pypi beta announcement](/blog/2026-06-25-bridging-conda-and-pypi-ecosystems) explains how). Both plugins are still under active development, which makes PyPI support the least mature part of conda-workspaces. Workspaces without PyPI dependencies need neither of them. The [PyPI dependencies tutorial](https://conda-incubator.github.io/conda-workspaces/tutorials/pypi-dependencies/) has the setup steps.
+This needs [conda-pypi](https://github.com/conda/conda-pypi), [conda-rattler-solver](https://github.com/conda/conda-rattler-solver), and the `conda-pypi` channel, which serves pure-Python packages from PyPI as conda packages (the [conda-pypi beta announcement](/blog/2026-06-25-bridging-conda-and-pypi-ecosystems) explains how). Both plugins are still under active development, and PyPI support is the least mature part of conda-workspaces. If you don't declare PyPI dependencies, you don't need either. The [PyPI dependencies tutorial](https://conda-incubator.github.io/conda-workspaces/tutorials/pypi-dependencies/) has the setup steps.
 
 ### One lockfile for every platform
 
-`conda.lock` records a solve for every environment on every platform the manifest declares, so a lockfile written on a Mac also covers Linux and Windows. Each platform is solved as that platform: conda fetches its repodata and reports its virtual packages (`__linux`, `__osx`, `__win`), so a `linux-64` lock made on macOS sees what a Linux machine would. `[system-requirements]` or `CONDA_OVERRIDE_*` pin versions such as `__glibc` or `__cuda`.
+`conda.lock` records a solve for every environment on every platform the manifest declares, so a lockfile written on a Mac also covers Linux and Windows. For each one, conda fetches that platform's repodata and reports its virtual packages (`__linux`, `__osx`, `__win`) in place of your machine's. Use `[system-requirements]` or `CONDA_OVERRIDE_*` to pin versions such as `__glibc` or `__cuda`.
 
-`conda workspace install` compares the lockfile with the manifest before doing anything else. If they match, it installs from the lockfile without solving. If you changed the manifest, it solves again and updates the lockfile. When `CI=true` is set, as it is on most CI services, a missing or outdated lockfile fails the install instead, so CI never re-solves without anyone noticing. `--locked` asks for that check anywhere, `--frozen` installs from the lockfile as it is, and `conda workspace info` tells you whether the lockfile is up to date.
+`conda workspace install` compares the lockfile with the manifest before doing anything else. If they match, it installs from the lockfile without solving. If you changed the manifest, it solves again and updates the lockfile. When `CI=true` is set, as it is on most CI services, a missing or outdated lockfile fails the install, because a CI job that re-solves on its own is no longer testing what you committed. `--locked` asks for the same check anywhere, `--frozen` installs from the lockfile as it is, and `conda workspace info` tells you whether the lockfile is up to date.
 
 Solving many platforms in one CI job gets slow as a workspace grows. Each job in a matrix can lock one platform into its own file, and a final job merges them without solving:
 
@@ -231,21 +231,25 @@ clean = "rd /s /q build dist"
 
 `conda task run test tests/unit/` runs `build` first, skipping it when nothing under `src/` has changed since the last build, then runs pytest on `tests/unit/`. A command that uses named arguments has to be a list, so each value stays a single argument and never passes through a shell parser.
 
-Workspace tasks run in the `default` environment unless you pass `-e` or set `default-environment` on the task. Tasks also work without a workspace. A `conda.toml` with only a `[tasks]` table runs its tasks in whichever conda environment is active, and tasks in `~/.config/conda/tasks.toml` are available in every directory, with a project's own tasks taking precedence. The [tasks guide](https://conda-incubator.github.io/conda-workspaces/features/tasks/) has the details on dependencies, caching, templates, and arguments.
+Workspace tasks run in the `default` environment unless you pass `-e` or set `default-environment` on the task. You don't need a workspace to use tasks, though. A `conda.toml` with only a `[tasks]` table runs its tasks in whichever conda environment is active, and tasks in `~/.config/conda/tasks.toml` are available in every directory, with a project's own tasks taking precedence. The [tasks guide](https://conda-incubator.github.io/conda-workspaces/features/tasks/) has the details on dependencies, caching, templates, and arguments.
 
 ### Handing a workspace to someone else
 
-A colleague with conda-workspaces only needs a checkout with the manifest and lockfile. For everyone else, `conda workspace archive` [packs the workspace into one file](https://conda-incubator.github.io/conda-workspaces/tutorials/archives/), optionally with its packages for offline installs and a receipt to verify it against. `conda workspace image` [builds a container image](https://conda-incubator.github.io/conda-workspaces/how-to/image/), and `conda workspace ship` [builds a native launcher](https://conda-incubator.github.io/conda-workspaces/how-to/ship/) that runs without conda installed. `conda workspace sbom` [writes a CycloneDX SBOM](https://conda-incubator.github.io/conda-workspaces/how-to/sbom/) from the lockfile (see [SBOMs for conda](/blog/sboms-for-conda) for what those contain), and `conda workspace export` [writes an `environment.yml`](https://conda-incubator.github.io/conda-workspaces/features/export/) or any other format `conda export` supports.
+If your colleague has conda-workspaces, a checkout with the manifest and lockfile is enough. Without access to the repository, they can use a [workspace archive](https://conda-incubator.github.io/conda-workspaces/tutorials/archives/) made with `conda workspace archive`, which can include the packages for offline installs and a receipt to verify it against.
+
+People without conda-workspaces can run a [container image](https://conda-incubator.github.io/conda-workspaces/how-to/image/) built with `conda workspace image`, or a [native launcher](https://conda-incubator.github.io/conda-workspaces/how-to/ship/) built with `conda workspace ship`, which doesn't need conda installed at all. If they only want an `environment.yml`, [`conda workspace export`](https://conda-incubator.github.io/conda-workspaces/features/export/) writes one. It can also write every other format `conda export` supports.
+
+`conda workspace sbom` [writes a CycloneDX SBOM](https://conda-incubator.github.io/conda-workspaces/how-to/sbom/) from the lockfile. [SBOMs for conda](/blog/sboms-for-conda) explains what those contain.
 
 ## What it doesn't do
 
 It doesn't replace pixi. If you want one self-contained tool with its own solver, runtime, cache, and package builds, [pixi](https://pixi.sh) is the better fit. conda-workspaces is for people who already use conda and want workspaces without changing the rest of their setup.
 
-Your conda configuration stays as it is. Channels, mirrors, proxies, and authentication come from `.condarc`, the same as for every other conda command. Manifests and lockfiles reject embedded credentials, so tokens stay in your conda configuration and out of the repository.
+Your conda configuration stays as it is. Channels, mirrors, proxies, and authentication work the same as for every other conda command. Manifests and lockfiles reject embedded credentials, so tokens stay in your conda configuration and out of the repository.
 
-Building conda packages is out of scope. pixi-build and its `[package]` table aren't supported, and recipes stay with conda-build or rattler-build.
+Building conda packages is out of scope. Keep using conda-build or rattler-build for that.
 
-Nor do you need all of this at once. A `conda.toml` with nothing but a `[tasks]` table is valid, and you can add environments when you need them.
+You also don't have to adopt all of it at once. You can start with a `conda.toml` that only has a `[tasks]` table and add environments when you need them.
 
 ## Get involved
 
