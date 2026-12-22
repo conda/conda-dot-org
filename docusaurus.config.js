@@ -59,7 +59,8 @@ const config = {
         },
         blog: {
           showReadingTime: true,
-          blogSidebarCount: 10,
+          blogSidebarCount: "ALL",
+          blogSidebarTitle: "All posts",
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl: "https://github.com/conda-incubator/conda-dot-org/tree/main",

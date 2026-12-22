@@ -38,6 +38,29 @@
     "date": "2026-12-21T00:00:00"
   },
   {
+    "title": "November and December 2026 Releases",
+    "slug": "2026-12-21-december-releases",
+    "authors": [
+      "jezdez"
+    ],
+    "tags": [
+      "announcement",
+      "conda",
+      "conda-build",
+      "constructor",
+      "conda-rattler-solver",
+      "rattler",
+      "conda-self",
+      "conda-spawn",
+      "conda-standalone",
+      "conda-pypi",
+      "conda-libmamba-solver"
+    ],
+    "description": "conda and conda-build 26.11.0 are out. conda can now install, update, and remove its own plugins, and constructor, conda-self, py-rattler, and others shipped releases too.\n",
+    "image": "img/blog/2026-12-21-december-releases/banner.png",
+    "date": "2026-12-21T00:00:00"
+  },
+  {
     "title": "October 2026 Releases",
     "slug": "2026-11-10-october-releases",
     "authors": [
@@ -70,22 +93,5 @@
     ],
     "description": "conda-build can now build v1 recipes, bringing a standardized, schema-validated recipe format to a familiar UX.",
     "date": "2026-11-09T00:00:00"
-  },
-  {
-    "title": "Security updates for conda, Mamba, and Pixi",
-    "slug": "2026-10-21-emudhra-security-updates",
-    "authors": [
-      "jezdez"
-    ],
-    "image": "img/blog/2026-10-21-emudhra-security-updates/banner.png",
-    "tags": [
-      "announcement",
-      "conda",
-      "mamba",
-      "pixi",
-      "security"
-    ],
-    "description": "Update conda, Mamba, Pixi, and CA packages after the eMudhra certificate compromise.",
-    "date": "2026-10-21T00:00:00"
   }
 ]
