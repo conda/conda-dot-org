@@ -13,7 +13,7 @@
       "tasks",
       "lockfiles"
     ],
-    "description": "One conda.toml for all of a project's environments and tasks, one conda.lock for all of its platforms, and the conda you already have doing the work.",
+    "description": "An introduction to conda-workspaces, a conda plugin that looks after the environments your project needs and the commands you use most.",
     "image": "img/blog/2027-01-07-introducing-conda-workspaces/banner.jpg",
     "image_credit": "<a href=\"https://www.pexels.com/photo/organized-workshop-with-hand-tools-and-clamps-34471533/\">Ahimsa - OM on Pexels</a>",
     "date": "2027-01-07T00:00:00"
