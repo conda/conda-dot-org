@@ -70,22 +70,5 @@
     ],
     "description": "conda-build can now build v1 recipes, bringing a standardized, schema-validated recipe format to a familiar UX.",
     "date": "2026-11-09T00:00:00"
-  },
-  {
-    "title": "Security updates for conda, Mamba, and Pixi",
-    "slug": "2026-10-21-emudhra-security-updates",
-    "authors": [
-      "jezdez"
-    ],
-    "image": "img/blog/2026-10-21-emudhra-security-updates/banner.png",
-    "tags": [
-      "announcement",
-      "conda",
-      "mamba",
-      "pixi",
-      "security"
-    ],
-    "description": "Update conda, Mamba, Pixi, and CA packages after the eMudhra certificate compromise.",
-    "date": "2026-10-21T00:00:00"
   }
 ]
