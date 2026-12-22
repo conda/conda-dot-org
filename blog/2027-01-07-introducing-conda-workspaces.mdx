@@ -235,32 +235,7 @@ Workspace tasks run in the `default` environment unless you pass `-e` or set `de
 
 ### Handing a workspace to someone else
 
-A checkout with a manifest and a lockfile is all a colleague with conda-workspaces needs. For everyone else, there are a few ways to package a workspace.
-
-`conda workspace archive` packs the manifest, `conda.lock`, and project files into a `.tar.zst`. In a Git repository it takes the tracked files, otherwise everything in the workspace root. Either way it skips `.git`, `.conda/envs`, common credential files such as `.env`, and any patterns listed under `[workspace.archive]`. `--bundle` adds the package files from conda's cache for offline installs, and `--receipt` writes an [in-toto](https://in-toto.io) statement that ties the archive to its manifest, lockfile, and package list:
-
-```bash
-conda workspace archive --lock --bundle --receipt -o weather-api.tar.zst
-conda workspace unarchive weather-api.tar.zst --receipt --install
-conda workspace quickstart https://example.org/weather-api.tar.zst
-```
-
-With `--receipt`, `unarchive` checks the archive against the receipt before extracting it, and checks the extracted files again before moving them into place. The last command restores a published archive into a new directory, installs its locked environment without solving, and opens a shell in it. The [archives tutorial](https://conda-incubator.github.io/conda-workspaces/tutorials/archives/) covers exclusions, offline bundles, and the trust model for receipts.
-
-![archive receipt demo](/img/blog/2027-01-07-introducing-conda-workspaces/archives-receipt.gif)
-
-`conda workspace image` builds a locked Linux environment and your project files into a container image with Docker Buildx. Activation scripts and environment variables still apply inside the container:
-
-```bash
-conda workspace image -e runtime --platform linux-64 \
-    -t weather-api --load -- python -m weather_api
-```
-
-`conda workspace ship` passes a locked environment to [conda-ship](https://github.com/conda-incubator/conda-ship), which builds a native launcher for one command in that environment. The person who runs it doesn't need conda. The launcher installs the locked packages on first run, or carries them inside the executable for offline machines. [Build a workspace image](https://conda-incubator.github.io/conda-workspaces/how-to/image/) and [Ship a workspace environment](https://conda-incubator.github.io/conda-workspaces/how-to/ship/) walk through both, including which dependency types each one supports.
-
-`conda workspace sbom` writes a CycloneDX SBOM for one environment straight from `conda.lock`, without installing anything, through the [conda-sboms](https://github.com/conda-incubator/conda-sboms) plugin. [SBOMs for conda](/blog/sboms-for-conda) covers what those SBOMs contain and where conda metadata still falls short.
-
-If the recipient only needs an `environment.yml`, `conda workspace export --file environment.yml` writes one. Export goes through conda's environment exporter plugins, so every format `conda export` knows is available, along with `conda.toml`, `pixi.toml`, and `pyproject.toml`. See [Export and format interoperability](https://conda-incubator.github.io/conda-workspaces/features/export/).
+A colleague with conda-workspaces only needs a checkout with the manifest and lockfile. For everyone else, `conda workspace archive` [packs the workspace into one file](https://conda-incubator.github.io/conda-workspaces/tutorials/archives/), optionally with its packages for offline installs and a receipt to verify it against. `conda workspace image` [builds a container image](https://conda-incubator.github.io/conda-workspaces/how-to/image/), and `conda workspace ship` [builds a native launcher](https://conda-incubator.github.io/conda-workspaces/how-to/ship/) that runs without conda installed. `conda workspace sbom` [writes a CycloneDX SBOM](https://conda-incubator.github.io/conda-workspaces/how-to/sbom/) from the lockfile (see [SBOMs for conda](/blog/sboms-for-conda) for what those contain), and `conda workspace export` [writes an `environment.yml`](https://conda-incubator.github.io/conda-workspaces/features/export/) or any other format `conda export` supports.
 
 ## What it doesn't do
 
