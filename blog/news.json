@@ -1,5 +1,24 @@
 [
   {
+    "title": "Introducing conda-workspaces",
+    "slug": "introducing-conda-workspaces",
+    "authors": [
+      "jezdez"
+    ],
+    "tags": [
+      "conda",
+      "conda-incubator",
+      "plugin",
+      "workspaces",
+      "tasks",
+      "lockfiles"
+    ],
+    "description": "An introduction to conda-workspaces, a conda plugin that looks after the environments your project needs and the commands you use most.",
+    "image": "img/blog/2027-01-07-introducing-conda-workspaces/banner.jpg",
+    "image_credit": "<a href=\"https://www.pexels.com/photo/organized-workshop-with-hand-tools-and-clamps-34471533/\">Ahimsa - OM on Pexels</a>",
+    "date": "2027-01-07T00:00:00"
+  },
+  {
     "title": "SBOMs for conda",
     "slug": "sboms-for-conda",
     "authors": [
@@ -74,22 +93,5 @@
     ],
     "description": "conda-build can now build v1 recipes, bringing a standardized, schema-validated recipe format to a familiar UX.",
     "date": "2026-11-09T00:00:00"
-  },
-  {
-    "title": "Security updates for conda, Mamba, and Pixi",
-    "slug": "2026-10-21-emudhra-security-updates",
-    "authors": [
-      "jezdez"
-    ],
-    "image": "img/blog/2026-10-21-emudhra-security-updates/banner.png",
-    "tags": [
-      "announcement",
-      "conda",
-      "mamba",
-      "pixi",
-      "security"
-    ],
-    "description": "Update conda, Mamba, Pixi, and CA packages after the eMudhra certificate compromise.",
-    "date": "2026-10-21T00:00:00"
   }
 ]
