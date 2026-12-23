@@ -45,13 +45,13 @@ With [conda-self 0.4.0](#changes-in-conda-self-040), `conda self install` is pen
 
 :::warning Security fixes
 
-- conda 26.11.0 no longer writes credentials from channel URLs to `repodata_record.json`, `urls.txt`, or the repodata cache state files ([GHSA-q487-9v5c-6q9g](https://github.com/conda/conda/security/advisories/GHSA-q487-9v5c-6q9g)). Files written by earlier versions keep them, so if your channel URLs contain credentials, rotate them.
+- conda 26.11.0 no longer writes credentials from channel URLs to `repodata_record.json`, `urls.txt`, or the repodata cache state files ([GHSA-q487-9v5c-6q9g](https://github.com/conda/conda/security/advisories/GHSA-q487-9v5c-6q9g)). conda 26.11.1 also masks anaconda.org-style `/t/` tokens that contain `_` or `.` in full, which 26.11.0 masked only up to the first such character. Files written by earlier versions keep them, so if your channel URLs contain credentials, rotate them.
 - constructor 3.18.0 keeps credentials embedded in channel URLs out of installers ([GHSA-g2fm-6fg4-cjwx](https://github.com/conda/constructor/security/advisories/GHSA-g2fm-6fg4-cjwx)). If you built installers against a channel with credentials in its URL, rebuild them and rotate those credentials.
 - py-rattler 0.30.0 no longer writes credentials from spec URLs to `conda-meta` when installing ([GHSA-xg9g-67xh-j4g9](https://github.com/conda/rattler/security/advisories/GHSA-xg9g-67xh-j4g9)). Environments created with earlier versions keep them, so rotate any token that may be in an environment or image.
 
 :::
 
-## Changes in conda [26.11.0](https://github.com/conda/conda/releases/tag/26.11.0)
+## Changes in conda [26.11.0](https://github.com/conda/conda/releases/tag/26.11.0) / [26.11.1](https://github.com/conda/conda/releases/tag/26.11.1)
 
 If you already have [conda-self](https://github.com/conda/conda-self) installed, update conda with:
 
@@ -62,7 +62,7 @@ conda self update
 Otherwise, install this release with:
 
 ```bash
-conda install --name base conda=26.11.0
+conda install --name base conda=26.11
 ```
 
 - On macOS, copy-mode installs use APFS `clonefile` when the file system supports it. Transaction planning against very large environments is faster too.
@@ -76,7 +76,9 @@ conda install --name base conda=26.11.0
 
 Two behaviors are pending deprecation for removal in 27.9. Plugin pre-command and post-command hooks will stop running for `conda run` and the shell activation commands (`activate`, `deactivate`, `reactivate`, and `hook`). Hooks for other commands keep working. On POSIX, `conda run --prefix <prefix> conda ...` will resolve `conda` from the target environment's `PATH` instead of from the installation you ran it with. To choose explicitly, use `${CONDA_EXE:-$(command -v conda)}` for the invoking installation or `python -m conda` for the target environment's `conda`.
 
-Full changelog: [26.11.0](https://github.com/conda/conda/releases/tag/26.11.0)
+conda 26.11.1 fixes offline installs of `@EXPLICIT` files from private channels, which broke in 26.11.0. conda now ignores credentials when it matches those URLs against the package cache. `conda plugins install`, `update`, and `remove` manage `base` when you don't pass `--name` or `--prefix`, and `update` and `remove` offer the same one-time override for a frozen `base` as `install`. conda also treats the empty checksums that conda-libmamba-solver 24.11 and later recorded for some packages as missing, so conda-rattler-solver no longer rejects those records.
+
+Full changelogs: [26.11.0](https://github.com/conda/conda/releases/tag/26.11.0), [26.11.1](https://github.com/conda/conda/releases/tag/26.11.1)
 
 ## Changes in conda-build [26.11.0](https://github.com/conda/conda-build/releases/tag/26.11.0)
 
@@ -165,6 +167,7 @@ The [Package Management track](https://fosdem.org/2027/schedule/track/package-ma
 
 Thank you to everyone who contributed to these releases. Welcome to the first-time contributors to these projects:
 
+- [@artemyk](https://github.com/artemyk) in [conda#17097](https://github.com/conda/conda/pull/17097)
 - [@aryansinha1908](https://github.com/aryansinha1908) in [conda#16988](https://github.com/conda/conda/pull/16988)
 - [@ayushmishra-18](https://github.com/ayushmishra-18) in [conda-pypi#586](https://github.com/conda/conda-pypi/pull/586)
 - [@Damox101za](https://github.com/Damox101za) in [conda#16966](https://github.com/conda/conda/pull/16966)
